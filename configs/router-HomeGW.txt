@@ -1,0 +1,63 @@
+! Router 2911 "HomeGW" - router-on-a-stick, ACLs, SNMP (final, as applied in SmartHome.pkt)
+! Console login: admin / Admin#2026   enable secret: SmartHome#2026   (lab values)
+enable
+configure terminal
+hostname HomeGW
+enable secret SmartHome#2026
+service password-encryption
+no ip domain-lookup
+ip domain-name smarthome.local
+username admin privilege 15 secret Admin#2026
+crypto key generate rsa modulus 1024
+banner motd #Authorized access only#
+line console 0
+ login local
+line vty 0 4
+ login local
+ transport input ssh
+exit
+interface g0/0
+ no shutdown
+interface g0/0.1
+ encapsulation dot1Q 1 native
+ ip address 192.168.10.1 255.255.255.0
+ ip access-group ACL_VLAN1_IN in
+interface g0/0.2
+ encapsulation dot1Q 2
+ ip address 192.168.2.1 255.255.255.0
+ ip access-group ACL_VLAN2_IN in
+interface g0/0.3
+ encapsulation dot1Q 3
+ ip address 192.168.1.1 255.255.255.0
+ ip access-group ACL_VLAN3_IN in
+exit
+! Server 192.168.10.10 | Admin PC .11 | Owner phone .20 | User tablet .21
+ip access-list extended ACL_VLAN1_IN
+ permit ip host 192.168.10.10 192.168.2.0 0.0.0.255
+ permit ip host 192.168.10.10 192.168.1.0 0.0.0.255
+ permit ip host 192.168.10.11 192.168.2.0 0.0.0.255
+ permit ip host 192.168.10.11 192.168.1.0 0.0.0.255
+ permit ip host 192.168.10.20 192.168.2.0 0.0.0.255
+ deny   ip 192.168.10.0 0.0.0.255 192.168.2.0 0.0.0.255
+ deny   ip 192.168.10.0 0.0.0.255 192.168.1.0 0.0.0.255
+ permit ip any any
+ip access-list extended ACL_VLAN2_IN
+ 5  permit ip 192.168.2.0 0.0.0.255 host 192.168.10.10
+ 10 permit tcp 192.168.2.0 0.0.0.255 host 192.168.10.10 eq 80
+ 12 permit tcp 192.168.2.0 0.0.0.255 host 192.168.10.10 established
+ 14 permit icmp 192.168.2.0 0.0.0.255 any echo-reply
+ 20 permit udp 192.168.2.0 0.0.0.255 host 192.168.10.10 eq 162
+ 40 permit icmp 192.168.2.0 0.0.0.255 host 192.168.10.10
+ 50 permit icmp 192.168.2.0 0.0.0.255 192.168.2.0 0.0.0.255
+ 60 deny   ip 192.168.2.0 0.0.0.255 any
+ip access-list extended ACL_VLAN3_IN
+ 5  permit ip 192.168.1.0 0.0.0.255 host 192.168.10.10
+ 12 permit tcp 192.168.1.0 0.0.0.255 host 192.168.10.10 established
+ 14 permit icmp 192.168.1.0 0.0.0.255 any echo-reply
+ 15 permit udp 192.168.1.0 0.0.0.255 host 192.168.10.10 eq 162
+ 40 deny   ip 192.168.1.0 0.0.0.255 any
+exit
+snmp-server community smarthome-ro RO
+snmp-server community smarthome-rw RW
+end
+write memory

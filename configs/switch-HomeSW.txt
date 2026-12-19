@@ -1,0 +1,44 @@
+! Switch 2960 "HomeSW" - VLANs, trunk to router, access ports (final, as applied)
+! enable secret: SmartHome#2026
+enable
+configure terminal
+hostname HomeSW
+enable secret SmartHome#2026
+no ip domain-lookup
+vlan 1
+ name General
+vlan 2
+ name IoT
+vlan 3
+ name Cameras
+exit
+interface g0/1
+ description Trunk-to-HomeGW
+ switchport mode trunk
+ switchport trunk native vlan 1
+ switchport trunk allowed vlan 1,2,3
+interface range f0/1 - 4
+ description General-VLAN1
+ switchport mode access
+ switchport access vlan 1
+interface range f0/5 - 12
+ description IoT-VLAN2
+ switchport mode access
+ switchport access vlan 2
+interface range f0/13 - 16
+ description Cameras-VLAN3
+ switchport mode access
+ switchport access vlan 3
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation restrict
+interface range f0/17 - 24
+ shutdown
+interface vlan 1
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.10.1
+snmp-server community smarthome-ro RO
+end
+write memory
