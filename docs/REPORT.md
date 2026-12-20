@@ -3,12 +3,12 @@
 **Course:** CNC311 Computer Networks - Egypt-Japan University of Science and Technology
 **Tool:** Cisco Packet Tracer 9.0 - file `SmartHome.pkt`
 
-## Team (fill in before submission)
+## Team
 | Name | ID |
 |---|---|
-| TODO | TODO |
-| TODO | TODO |
-| TODO | TODO |
+| Adham Haitham | 320230021 |
+| Yousef Maged Samy | 320240081 |
+| Shymaa Mohamed Ahmed | 320240067 |
 
 ## 1. Overview
 A home network with a router-on-a-stick gateway, one switch, three VLANs, two WPA2 access points,
@@ -112,8 +112,10 @@ Enable secret, local login on console and VTY (SSH only), `service password-encr
 | 10 | `user` account sees no devices | Access control | No devices | **PASS** | [14](../screenshots/14-rbac-user-sees-no-devices.jpg) |
 | 11 | Switch light On/Off from server page | Functionality | State changes | **PASS** | [10](../screenshots/10-iot-light-toggle-a.jpg), [11](../screenshots/11-iot-light-toggle-b.jpg) |
 | 12 | SNMP Get sysName on router | Monitoring | `HomeGW` | **PASS** | [19](../screenshots/19-snmp-mib-browser-router.jpg) |
-| 13 | Motion/Door alert rules fire | Functionality | Light turns On | **NOT VERIFIED** - rules are saved, trigger was not demonstrated | [12](../screenshots/12-iot-alert-rules.jpg) |
-| 14 | Thermostat control from server page | Functionality | Value changes | **NOT TESTED** (device is registered) | - |
+| 13 | Motion-Alert rule fires (Alt+click motion sensor) | Functionality | Light turns On | **PASS** - light Off before, On after | [24](../screenshots/24-light-status-before-motion.jpg), [27](../screenshots/27-light-on-after-motion-alert.jpg) |
+| 14 | Door-Alert rule fires in isolation | Functionality | Light turns On | **NOT VERIFIED** - rule saved; the motion rule keeps the light On, so it could not be isolated | [12](../screenshots/12-iot-alert-rules.jpg) |
+| 15 | Thermostat control from server page | Functionality | Heating | **PASS** - page shows Heating, device shows HEAT | [22](../screenshots/22-thermostat-heating-test.jpg) |
+| 16 | Reload of the saved file | Persistence | 5 devices green | **PASS** | [20](../screenshots/20-reload-all-five-devices-green.jpg) |
 
 ### Performance analysis
 Ping round-trip averages: Admin PC (wired) to server 7 ms, Admin PC to light (routed, Wi-Fi last hop) 20 ms,
@@ -121,15 +123,19 @@ tablet (Wi-Fi) to server 38 ms, phone (Wi-Fi) to light (Wi-Fi to Wi-Fi via route
 Wired paths are fastest. Each Wi-Fi hop and each routed hop adds delay. Only single streams were measured.
 A multi-device load test (several simultaneous flows) was **not** run.
 
+## 8b. Videos
+- [`videos/verification-walkthrough.mp4`](../videos/verification-walkthrough.mp4): what to run and what you should see.
+- [`videos/explainer.mp4`](../videos/explainer.mp4): explainer of the design, rules and results.
+- How to verify: [HOW_TO_VERIFY.md](HOW_TO_VERIFY.md). Role of every part: [ROLES.md](ROLES.md).
+
 ## 9. Bonus
 - **Multi-user roles:** the IoT server has three accounts, `admin`, `owner`, `user`. Each account has its own device list
   (only `admin` has devices registered). Network side, ACLs give the Owner phone IoT access while the User tablet has none.
-  Roles are separated by account and ACL only; there is no per-role permission matrix inside Packet Tracer.
+  Roles are separated by account and ACL only; there is no per-role permission matrix inside Packet Tracer. See [ROLES.md](ROLES.md) for the role of every part.
 - **Improvements (proposed):** replace stateless ACLs with Zone-Based Firewall, 802.1X/RADIUS for Wi-Fi,
   DHCP snooping and dynamic ARP inspection, SSH-only management with AAA, syslog server, per-device ACL entries
   instead of subnet-wide IoT-to-server access, a real SNMP/NMS with traps, camera VLAN isolation from IoT Wi-Fi.
 
 ## 10. Known limitations
 - Passwords and Wi-Fi keys in this repo are lab values for the simulation only.
-- Team names/IDs and screenshots of alert triggering are still to be added by the team.
 - The Packet Tracer file also contains an exported helper script module (`shbuild`) used to place devices; it has no role at runtime.
